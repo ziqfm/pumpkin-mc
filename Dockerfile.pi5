@@ -20,6 +20,7 @@ RUN ln -sf clang-${LLVM_VERSION} /usr/bin/clang \
 RUN curl --retry 5 -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash \
     && cargo binstall --no-confirm lddtree@0.5.0
 
+# Fetch the requested Pumpkin release
 ARG PUMPKIN_REF
 WORKDIR /app
 RUN : "${PUMPKIN_REF:?set the PUMPKIN_REF build arg}" \
@@ -44,15 +45,14 @@ ENV CARGO_PROFILE_RELEASE_STRIP="symbols"
 
 # The extreme flags. xx-cargo will shield serde/quote from these automatically!
 ENV RUSTFLAGS="-C target-feature=-crt-static -Clinker-plugin-lto -C link-arg=-fuse-ld=lld -C target-cpu=cortex-a76 -C codegen-units=1"
+
+# Rust 1.99+ overflows the compiler's stack on pumpkin-data in one codegen unit
 ENV RUST_MIN_STACK=268435456
 
 # Build the binary using the xx wrapper
-RUN xx-cargo build --release --locked
-
-# Build, then report codegen-units per crate
 RUN <<'EOF'
 set -e
-CARGO_TERM_VERBOSE=true xx-cargo build --release --locked > /tmp/build.log 2>&1 \
+CARGO_TERM_VERBOSE=true xx-cargo build --release --locked -p pumpkin --bin pumpkin > /tmp/build.log 2>&1 \
   || { tail -n 80 /tmp/build.log; exit 1; }
 awk '
 /Running `.*rustc --crate-name / {
