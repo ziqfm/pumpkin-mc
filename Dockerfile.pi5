@@ -51,9 +51,9 @@ ENV RUST_MIN_STACK=268435456
 
 # Build the binary using the xx wrapper
 RUN <<'EOF'
-set -e
-CARGO_TERM_VERBOSE=true xx-cargo build --release --locked -p pumpkin --bin pumpkin > /tmp/build.log 2>&1 \
-  || { tail -n 80 /tmp/build.log; exit 1; }
+set -e -o pipefail
+CARGO_TERM_VERBOSE=true xx-cargo build --release --locked -p pumpkin --bin pumpkin 2>&1 \
+  | tee /tmp/build.log | awk '!/Running `/ { print; fflush() }'
 awk '
 /Running `.*rustc --crate-name / {
   match($0, /--crate-name [^ ]+/); name = substr($0, RSTART + 13, RLENGTH - 13)
