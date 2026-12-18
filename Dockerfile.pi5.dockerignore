@@ -1,7 +1,0 @@
-*
-!/crates/
-!/tools/
-!/assets/
-!/.git
-!Cargo.toml
-!Cargo.lock
