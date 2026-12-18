@@ -56,7 +56,7 @@ jobs:
         if: steps.check_build.outputs.build_needed == 'true'
         run: |
           git clone --branch ${{ steps.get_tag.outputs.git_tag }} --depth 1 --recurse-submodules https://github.com/Pumpkin-MC/Pumpkin.git pumpkin-src
-          cp Dockerfile.pi5 pumpkin-src/Dockerfile.pi5
+          cp Dockerfile.pi5 Dockerfile.pi5.dockerignore pumpkin-src/
 
       - name: Set up Docker Buildx
         if: steps.check_build.outputs.build_needed == 'true'
