@@ -60,8 +60,10 @@ jobs:
         if: steps.check_build.outputs.build_needed == 'true'
         uses: docker/build-push-action@v5
         with:
-          context: ./pumpkin-src
-          file: ./pumpkin-src/Dockerfile.pi5
+          context: .
+          file: ./Dockerfile.pi5
+          build-args: |
+            PUMPKIN_REF=${{ steps.get_tag.outputs.git_tag }}
           platforms: linux/arm64
           push: true
           tags: |
